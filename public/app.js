@@ -102,7 +102,7 @@
       
     } catch (e) {}
   }
-  function event(n) { try { window.skolappar && window.skolappar.event(n); } catch (e) {} }
+  function event(n, v) { try { window.skolappar && window.skolappar.event(n, v); } catch (e) {} }
 
   /* ---------------- Tillstånd ---------------- */
   var S = {
@@ -115,6 +115,7 @@
     lage: "start",
     sista: ""           // senaste händelsen, för återkoppling
   };
+  var felTryck = 0;   // fel tryck på nivån, för speldata
   function tomStämpel() { var a = [], i; for (i = 0; i < 25; i++) a.push(false); return a; }
   S.celler = tomStämpel();
 
@@ -313,7 +314,9 @@
     if (n === 2) S.celler = tomStämpel();
     uppdateraHud();
     visaInstruktion(n);
-    event("level");
+    felTryck = 0;
+    event("round_start");
+    event("level", n);
     rita();
   }
 
@@ -382,7 +385,9 @@
         : S.niva === 3 && S.klara >= P_COLS * P_ROWS ? ROP.klart3
         : S.niva === 1 ? ROP.ratt1 : S.niva === 2 ? ROP.ratt : ROP.rapport;
       if (S.niva === 1) säg(ROP.ratt1);
-      event("hint");
+      if (S.klara === NIVÅER[S.niva - 1].antal && S.niva < 4) {
+        event("round_done", Math.round(100 * S.klara / (S.klara + felTryck)));
+      }
       if (S.klara >= NIVÅER[S.niva - 1].antal && S.niva < 4) {
         $("#nasta").hidden = false;
         kotten($("#hud-kotten"), "fira");
@@ -393,6 +398,8 @@
       ton(150, 220, "sine", 0.06);
       kotten($("#hud-kotten"), "oj");
       tips(ROP.spegel, "fel");
+      felTryck++;
+      event("hint");
       setTimeout(function () { kotten($("#hud-kotten"), "funderar"); }, 900);
     }
     uppdateraHud();
@@ -487,7 +494,6 @@
     if (S.niva >= 4) { avsluta(); return; }
     nollställNivå(S.niva + 1);
     $("#nasta").hidden = true;
-    event("round_start");
   });
 
   $("#ljud").addEventListener("click", function () {
@@ -509,7 +515,6 @@
     S.niva = 1; S.klara = 0; S.stjarnor = 0; S.tryck = {}; S.celler = tomStämpel();
     ritaFarger();
     nollställNivå(1);
-    event("round_start");
     storleksändra();
   });
 
@@ -518,7 +523,6 @@
     $("#spel").hidden = false;
     S.niva = 1; S.klara = 0; S.stjarnor = 0; S.tryck = {}; S.celler = tomStämpel();
     nollställNivå(1);
-    event("round_start");
     storleksändra();
   });
 
@@ -530,7 +534,7 @@
     $("#slut-poang").textContent = S.stjarnor + " \u2605";
     $("#slut-text").textContent = ROP.slut;
     säg(ROP.slut);
-    event("round_done");
+    event("round_done", 100);
     kotten($("#slut-kotten"), "fira");
   }
 
