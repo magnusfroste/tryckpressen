@@ -58,28 +58,6 @@
     tom: "Rör papperet först – rita något i stämpeln."
   };
 
-  /* ---------------- Kotten ---------------- */
-  function kotten(svg, lage) {
-    if (!svg) return;
-    var glad = lage === "glad" || lage === "fira";
-    var funderar = lage === "funderar";
-    var ojdå = lage === "oj";
-    var mun = glad ? 'M16 30 Q20 36 24 30' : ojdå ? 'M16.5 32 H23.5' : funderar ? 'M16.5 31 Q20 33 23.5 31' : 'M16 31 Q20 33.5 24 31';
-    svg.innerHTML =
-      '<g>' +
-      '<ellipse cx="20" cy="26" rx="12" ry="11" fill="#b07d4b"/>' +
-      '<path d="M8 20 Q5 10 12 6 Q14 14 16 16 Z" fill="#8a5f36"/>' +
-      '<path d="M32 20 Q35 10 28 6 Q26 14 24 16 Z" fill="#8a5f36"/>' +
-      '<path d="M20 6 Q22 1 26 2 Q23 5 23 8 Z" fill="#5f8f3e"/>' +
-      '<circle cx="15.5" cy="24" r="2.7" fill="#2b2118"/>' +
-      '<circle cx="24.5" cy="24" r="2.7" fill="#2b2118"/>' +
-      '<circle cx="16.4" cy="23.1" r="' + (glad ? 1.1 : 0.8) + '" fill="#fff"/>' +
-      '<circle cx="25.4" cy="23.1" r="' + (glad ? 1.1 : 0.8) + '" fill="#fff"/>' +
-      '<path d="' + mun + '" stroke="#2b2118" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
-      (lage === "fira" ? '<path d="M32 12 l1.6 3.2 3.4 .5 -2.5 2.4 .6 3.4 -3.1 -1.6 -3.1 1.6 .6 -3.4 -2.5 -2.4 3.4 -.5z" fill="#D99A21"/>' : '') +
-      '</g>';
-  }
-
   /* ---------------- Ljud ---------------- */
   var AC = null, ljudPa = true;
   function ton(frek, ms, typ, volym) {
@@ -334,7 +312,6 @@
     var klar = S.niva < 4 && S.klara >= NIVÅER[S.niva - 1].antal;
     $("#nasta").hidden = S.niva === 4 ? false : !(klar && S.niva < 4);
     $("#nasta").textContent = S.niva === 4 ? "Klar" : "Nästa nivå";
-    kotten($("#hud-kotten"), klar ? "fira" : (S.lage === "fel" ? "oj" : "glad"));
   }
 
   function tips(text, typ) {
@@ -355,7 +332,6 @@
     if (S.niva === 3 && S.tryck[cell]) return;
     if (antalHöjda() < 4) {
       tips(ROP.forFå, "fel");
-      kotten($("#hud-kotten"), "funderar");
       return;
     }
     var bild = spegel(stämpelBild());
@@ -376,7 +352,6 @@
       S.stjarnor++;
       ton(660, 120, "triangle", 0.05);
       setTimeout(function () { ton(880, 160, "triangle", 0.045); }, 110);
-      kotten($("#hud-kotten"), "fira");
       if (S.niva === 2 && S.klara >= BESTALLNINGAR.length) säg(ROP.klart2);
       else if (S.niva === 3 && S.klara >= P_COLS * P_ROWS) säg(ROP.klart3);
       else if (S.niva === 2) säg(ROP.ratt);
@@ -390,17 +365,14 @@
       }
       if (S.klara >= NIVÅER[S.niva - 1].antal && S.niva < 4) {
         $("#nasta").hidden = false;
-        kotten($("#hud-kotten"), "fira");
       }
     } else {
       /* fel: trycket blir ett avdrag i grått – det syns, men ger ingen stjärna */
       S.tryck[cell] = { bild: bild, typ: "avdrag", farg: S.farg };
       ton(150, 220, "sine", 0.06);
-      kotten($("#hud-kotten"), "oj");
       tips(ROP.spegel, "fel");
       felTryck++;
       event("hint");
-      setTimeout(function () { kotten($("#hud-kotten"), "funderar"); }, 900);
     }
     uppdateraHud();
     rita();
@@ -432,7 +404,6 @@
       }
       S.celler[r * 5 + c] = !S.celler[r * 5 + c];
       ton(420, 40, "square", 0.03);
-      kotten($("#hud-kotten"), "glad");
       rita();
       return;
     }
@@ -485,7 +456,6 @@
       if (S.niva === 3 && Object.keys(S.tryck).length > 0) return;
       S.celler = tomStämpel();
     }
-    kotten($("#hud-kotten"), "glad");
     rita();
     uppdateraHud();
   });
@@ -535,7 +505,6 @@
     $("#slut-text").textContent = ROP.slut;
     säg(ROP.slut);
     event("round_done", 100);
-    kotten($("#slut-kotten"), "fira");
   }
 
   /* ---------------- Storlek ---------------- */
@@ -557,8 +526,6 @@
   function init() {
     duk = $("#duk");
     ctx = duk.getContext("2d");
-    kotten($("#start-kotten"), "glad");
-    kotten($("#hud-kotten"), "glad");
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) window.__lugn = true;
     window.addEventListener("resize", storleksändra);
     window.addEventListener("orientationchange", function () { setTimeout(storleksändra, 250); });
